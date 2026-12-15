@@ -6,6 +6,9 @@ on:
   pull_request:
     branches:
       - devel
+permissions:
+  contents: read
+  actions: read # optional: detect evicted cache entries upfront
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -19,11 +22,8 @@ jobs:
         extends: ["", "pkgs-full.py-pinocchio"]
     steps:
       - uses: actions/checkout@v7
-      - uses: cachix/install-nix-action@v32
-      - uses: cachix/cachix-action@v18
-        with:
-          name: gepetto
-          authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
+      - uses: NixOS/nix-installer-action@v1
+      - uses: Mic92/hestia@v3
       - run: nix flake check -L
       - run: nix build -L ".#${{ matrix.extends }}" -j 1 --cores 2
   check:
